@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');const es=require('../node_modules/esbuild');const fs=require('fs'),http=require('http');
+(async()=>{es.buildSync({entryPoints:['bake/b.js'],bundle:true,outfile:'bake/o.js',nodePaths:['node_modules']});fs.writeFileSync('bake/i.html','<body><script src="/bake/o.js"></script>');
+const s=http.createServer((q,r)=>{fs.readFile('.'+decodeURIComponent(q.url),(e,d)=>{r.writeHead(e?404:200,{'content-type':q.url.endsWith('html')?'text/html':'application/octet-stream'});r.end(d)})}).listen(8125);
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage();p.on('pageerror',e=>console.log('E',e.message));p.on('console',m=>m.type()=='error'&&console.log(m.text().slice(0,300)));await p.goto('http://localhost:8125/bake/i.html');await p.waitForFunction('window.ok');
+const r=await p.evaluate(()=>bake());['alb','nor','orm','dep'].forEach((n,i)=>fs.writeFileSync(`bake/${n}.png`,Buffer.from(r[i].split(',')[1],'base64')));await b.close();s.close()})()
